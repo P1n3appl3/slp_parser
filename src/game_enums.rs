@@ -1,8 +1,9 @@
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum AttackKind {
     Null = 0x00,
     None = 0x01,
-    
+
     Jab1 = 0x02,
     Jab2 = 0x03,
     Jab3 = 0x04,
@@ -55,7 +56,7 @@ pub enum AttackKind {
     NSpecialCopyMrGameAndWatch = 0x2C,
     NSpecialCopyGanondorf      = 0x2D,
     NSpecialCopyRoy            = 0x2E,
-    
+
     GetUpAttackBack = 0x32,
     GetUpAttackStomach = 0x33,
 
@@ -301,71 +302,72 @@ impl AttackKind {
     }
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Hash, Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Stage {
-    FountainOfDreams     = 002,
-    PokemonStadium       = 003,
-    PrincessPeachsCastle = 004,
-    KongoJungle          = 005,
-    Brinstar             = 006,
-    Corneria             = 007,
-    YoshisStory          = 008,
-    Onett                = 009,
-    MuteCity             = 010,
-    RainbowCruise        = 011,
-    JungleJapes          = 012,
-    GreatBay             = 013,
-    HyruleTemple         = 014,
-    BrinstarDepths       = 015,
-    YoshisIsland         = 016,
-    GreenGreens          = 017,
-    Fourside             = 018,
-    MushroomKingdomI     = 019,
-    MushroomKingdomII    = 020,
-    Venom                = 022,
-    PokeFloats           = 023,
-    BigBlue              = 024,
-    IcicleMountain       = 025,
-    FlatZone             = 027,
-    DreamLandN64         = 028,
-    YoshisIslandN64      = 029,
-    KongoJungleN64       = 030,
-    Battlefield          = 031,
-    FinalDestination     = 032,
+    FountainOfDreams     =   2,
+    PokemonStadium       =   3,
+    PrincessPeachsCastle =   4,
+    KongoJungle          =   5,
+    Brinstar             =   6,
+    Corneria             =   7,
+    YoshisStory          =   8,
+    Onett                =   9,
+    MuteCity             =  10,
+    RainbowCruise        =  11,
+    JungleJapes          =  12,
+    GreatBay             =  13,
+    HyruleTemple         =  14,
+    BrinstarDepths       =  15,
+    YoshisIsland         =  16,
+    GreenGreens          =  17,
+    Fourside             =  18,
+    MushroomKingdomI     =  19,
+    MushroomKingdomII    =  20,
+    Venom                =  22,
+    PokeFloats           =  23,
+    BigBlue              =  24,
+    IcicleMountain       =  25,
+    FlatZone             =  27,
+    DreamLandN64         =  28,
+    YoshisIslandN64      =  29,
+    KongoJungleN64       =  30,
+    Battlefield          =  31,
+    FinalDestination     =  32,
 }
 
 impl Stage {
     pub fn from_u16(st: u16) -> Option<Self> {
         Some(match st {
-            002 => Stage::FountainOfDreams    ,
-            003 => Stage::PokemonStadium      ,
-            004 => Stage::PrincessPeachsCastle,
-            005 => Stage::KongoJungle         ,
-            006 => Stage::Brinstar            ,
-            007 => Stage::Corneria            ,
-            008 => Stage::YoshisStory         ,
-            009 => Stage::Onett               ,
-            010 => Stage::MuteCity            ,
-            011 => Stage::RainbowCruise       ,
-            012 => Stage::JungleJapes         ,
-            013 => Stage::GreatBay            ,
-            014 => Stage::HyruleTemple        ,
-            015 => Stage::BrinstarDepths      ,
-            016 => Stage::YoshisIsland        ,
-            017 => Stage::GreenGreens         ,
-            018 => Stage::Fourside            ,
-            019 => Stage::MushroomKingdomI    ,
-            020 => Stage::MushroomKingdomII   ,
-            022 => Stage::Venom               ,
-            023 => Stage::PokeFloats          ,
-            024 => Stage::BigBlue             ,
-            025 => Stage::IcicleMountain      ,
-            027 => Stage::FlatZone            ,
-            028 => Stage::DreamLandN64        ,
-            029 => Stage::YoshisIslandN64     ,
-            030 => Stage::KongoJungleN64      ,
-            031 => Stage::Battlefield         ,
-            032 => Stage::FinalDestination    ,
+              2 => Stage::FountainOfDreams    ,
+              3 => Stage::PokemonStadium      ,
+              4 => Stage::PrincessPeachsCastle,
+              5 => Stage::KongoJungle         ,
+              6 => Stage::Brinstar            ,
+              7 => Stage::Corneria            ,
+              8 => Stage::YoshisStory         ,
+              9 => Stage::Onett               ,
+             10 => Stage::MuteCity            ,
+             11 => Stage::RainbowCruise       ,
+             12 => Stage::JungleJapes         ,
+             13 => Stage::GreatBay            ,
+             14 => Stage::HyruleTemple        ,
+             15 => Stage::BrinstarDepths      ,
+             16 => Stage::YoshisIsland        ,
+             17 => Stage::GreenGreens         ,
+             18 => Stage::Fourside            ,
+             19 => Stage::MushroomKingdomI    ,
+             20 => Stage::MushroomKingdomII   ,
+             22 => Stage::Venom               ,
+             23 => Stage::PokeFloats          ,
+             24 => Stage::BigBlue             ,
+             25 => Stage::IcicleMountain      ,
+             27 => Stage::FlatZone            ,
+             28 => Stage::DreamLandN64        ,
+             29 => Stage::YoshisIslandN64     ,
+             30 => Stage::KongoJungleN64      ,
+             31 => Stage::Battlefield         ,
+             32 => Stage::FinalDestination    ,
             _ => return None,
         })
     }
@@ -466,6 +468,7 @@ impl Stage {
 }
 
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Hash)]
 #[repr(u8)]
 pub enum Character {
@@ -661,6 +664,7 @@ impl Character {
     }
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Hash, Copy, Clone, Debug, PartialEq, Eq)]
 pub enum CharacterColour {
     Mario         (MarioColour),
@@ -832,9 +836,11 @@ impl std::fmt::Display for Stage {
 }
 
 use character_colours::*;
+use serde::{Deserialize, Serialize};
 pub mod character_colours {
     macro_rules! colour {
         (pub enum $char:ident { $($colour:ident = $n:expr),* $(,)? }) => {
+            #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
             #[derive(Hash, Copy, Clone, Debug, PartialEq, Eq)]
             pub enum $char {
                 $($colour = $n,)*

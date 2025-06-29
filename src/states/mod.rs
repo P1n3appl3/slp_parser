@@ -3,10 +3,13 @@ pub use special_states::*;
 
 use crate::{SlpResult, SlpError, Character, InvalidLocation};
 
-// It is very useful to abstract away special moves from standard moves, 
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
+
+// It is very useful to abstract away special moves from standard moves,
 // since they need to be parsed separatately and differently per character.
 //
-// Alas, this leads to an absurd amount of enums to cover all the 
+// Alas, this leads to an absurd amount of enums to cover all the
 // special, standard, and combined enums of HighLevelActions, BroadStates, and ActionStates.
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
@@ -85,6 +88,7 @@ pub enum HighLevelAction {
     Special(SpecialHighLevelAction),
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Hash)]
 pub enum ActionState {
     Standard(StandardActionState),
@@ -153,31 +157,31 @@ impl ActionState {
             ActionState::Special(_) => panic!("Assert in ActionState: 'assert_standard' failed"),
         }
     }
-    
+
     pub fn is_hitstun(self) -> bool {
         match self {
             ActionState::Standard(
-                StandardActionState::DamageHi1                
-                | StandardActionState::DamageHi2               
-                | StandardActionState::DamageHi3               
-                | StandardActionState::DamageN1                
-                | StandardActionState::DamageN2                
-                | StandardActionState::DamageN3                
-                | StandardActionState::DamageLw1               
-                | StandardActionState::DamageLw2               
-                | StandardActionState::DamageLw3               
-                | StandardActionState::DamageAir1              
-                | StandardActionState::DamageAir2              
-                | StandardActionState::DamageAir3              
-                | StandardActionState::DamageFlyHi             
-                | StandardActionState::DamageFlyN              
-                | StandardActionState::DamageFlyLw             
-                | StandardActionState::DamageFlyTop            
-                | StandardActionState::DamageFlyRoll           
+                StandardActionState::DamageHi1
+                | StandardActionState::DamageHi2
+                | StandardActionState::DamageHi3
+                | StandardActionState::DamageN1
+                | StandardActionState::DamageN2
+                | StandardActionState::DamageN3
+                | StandardActionState::DamageLw1
+                | StandardActionState::DamageLw2
+                | StandardActionState::DamageLw3
+                | StandardActionState::DamageAir1
+                | StandardActionState::DamageAir2
+                | StandardActionState::DamageAir3
+                | StandardActionState::DamageFlyHi
+                | StandardActionState::DamageFlyN
+                | StandardActionState::DamageFlyLw
+                | StandardActionState::DamageFlyTop
+                | StandardActionState::DamageFlyRoll
             ) => true,
             _ => false,
         }
-    } 
+    }
 }
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
@@ -1235,6 +1239,7 @@ impl SpecialActionState {
     }
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
 pub enum SpecialActionState {
     CaptainFalcon  (SpecialActionStateCaptainFalcon ),
@@ -1390,6 +1395,7 @@ pub enum SpecialHighLevelAction {
     Ganondorf      (HighLevelActionGanondorf     ),
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Copy, Clone, Debug, PartialOrd, Ord, PartialEq, Eq, Hash)]
 #[repr(u16)]
 pub enum StandardActionState {
@@ -2008,32 +2014,32 @@ impl fmt::Display for SpecialBroadState {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         use SpecialBroadState as SBS;
         match self {
-            SBS::CaptainFalcon (s) => write!(f, "{}", s), 
-            SBS::DonkeyKong    (s) => write!(f, "{}", s), 
-            SBS::Fox           (s) => write!(f, "{}", s), 
-            SBS::MrGameAndWatch(s) => write!(f, "{}", s), 
-            SBS::Kirby         (s) => write!(f, "{}", s), 
-            SBS::Bowser        (s) => write!(f, "{}", s), 
-            SBS::Link          (s) => write!(f, "{}", s), 
-            SBS::Luigi         (s) => write!(f, "{}", s), 
-            SBS::Mario         (s) => write!(f, "{}", s), 
-            SBS::Marth         (s) => write!(f, "{}", s), 
-            SBS::Mewtwo        (s) => write!(f, "{}", s), 
-            SBS::Ness          (s) => write!(f, "{}", s), 
-            SBS::Peach         (s) => write!(f, "{}", s), 
-            SBS::Pikachu       (s) => write!(f, "{}", s), 
-            SBS::IceClimbers   (s) => write!(f, "{}", s), 
-            SBS::Jigglypuff    (s) => write!(f, "{}", s), 
-            SBS::Samus         (s) => write!(f, "{}", s), 
-            SBS::Yoshi         (s) => write!(f, "{}", s), 
-            SBS::Zelda         (s) => write!(f, "{}", s), 
-            SBS::Sheik         (s) => write!(f, "{}", s), 
-            SBS::Falco         (s) => write!(f, "{}", s), 
-            SBS::YoungLink     (s) => write!(f, "{}", s), 
-            SBS::DrMario       (s) => write!(f, "{}", s), 
-            SBS::Roy           (s) => write!(f, "{}", s), 
-            SBS::Pichu         (s) => write!(f, "{}", s), 
-            SBS::Ganondorf     (s) => write!(f, "{}", s), 
+            SBS::CaptainFalcon (s) => write!(f, "{}", s),
+            SBS::DonkeyKong    (s) => write!(f, "{}", s),
+            SBS::Fox           (s) => write!(f, "{}", s),
+            SBS::MrGameAndWatch(s) => write!(f, "{}", s),
+            SBS::Kirby         (s) => write!(f, "{}", s),
+            SBS::Bowser        (s) => write!(f, "{}", s),
+            SBS::Link          (s) => write!(f, "{}", s),
+            SBS::Luigi         (s) => write!(f, "{}", s),
+            SBS::Mario         (s) => write!(f, "{}", s),
+            SBS::Marth         (s) => write!(f, "{}", s),
+            SBS::Mewtwo        (s) => write!(f, "{}", s),
+            SBS::Ness          (s) => write!(f, "{}", s),
+            SBS::Peach         (s) => write!(f, "{}", s),
+            SBS::Pikachu       (s) => write!(f, "{}", s),
+            SBS::IceClimbers   (s) => write!(f, "{}", s),
+            SBS::Jigglypuff    (s) => write!(f, "{}", s),
+            SBS::Samus         (s) => write!(f, "{}", s),
+            SBS::Yoshi         (s) => write!(f, "{}", s),
+            SBS::Zelda         (s) => write!(f, "{}", s),
+            SBS::Sheik         (s) => write!(f, "{}", s),
+            SBS::Falco         (s) => write!(f, "{}", s),
+            SBS::YoungLink     (s) => write!(f, "{}", s),
+            SBS::DrMario       (s) => write!(f, "{}", s),
+            SBS::Roy           (s) => write!(f, "{}", s),
+            SBS::Pichu         (s) => write!(f, "{}", s),
+            SBS::Ganondorf     (s) => write!(f, "{}", s),
         }
     }
 }
@@ -2090,32 +2096,32 @@ impl fmt::Display for SpecialHighLevelAction {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         use SpecialHighLevelAction::*;
         match self {
-            CaptainFalcon (s) => write!(f, "{}", s), 
-            DonkeyKong    (s) => write!(f, "{}", s), 
-            Fox           (s) => write!(f, "{}", s), 
-            MrGameAndWatch(s) => write!(f, "{}", s), 
-            Kirby         (s) => write!(f, "{}", s), 
-            Bowser        (s) => write!(f, "{}", s), 
-            Link          (s) => write!(f, "{}", s), 
-            Luigi         (s) => write!(f, "{}", s), 
-            Mario         (s) => write!(f, "{}", s), 
-            Marth         (s) => write!(f, "{}", s), 
-            Mewtwo        (s) => write!(f, "{}", s), 
-            Ness          (s) => write!(f, "{}", s), 
-            Peach         (s) => write!(f, "{}", s), 
-            Pikachu       (s) => write!(f, "{}", s), 
-            IceClimbers   (s) => write!(f, "{}", s), 
-            Jigglypuff    (s) => write!(f, "{}", s), 
-            Samus         (s) => write!(f, "{}", s), 
-            Yoshi         (s) => write!(f, "{}", s), 
-            Zelda         (s) => write!(f, "{}", s), 
-            Sheik         (s) => write!(f, "{}", s), 
-            Falco         (s) => write!(f, "{}", s), 
-            YoungLink     (s) => write!(f, "{}", s), 
-            DrMario       (s) => write!(f, "{}", s), 
-            Roy           (s) => write!(f, "{}", s), 
-            Pichu         (s) => write!(f, "{}", s), 
-            Ganondorf     (s) => write!(f, "{}", s), 
+            CaptainFalcon (s) => write!(f, "{}", s),
+            DonkeyKong    (s) => write!(f, "{}", s),
+            Fox           (s) => write!(f, "{}", s),
+            MrGameAndWatch(s) => write!(f, "{}", s),
+            Kirby         (s) => write!(f, "{}", s),
+            Bowser        (s) => write!(f, "{}", s),
+            Link          (s) => write!(f, "{}", s),
+            Luigi         (s) => write!(f, "{}", s),
+            Mario         (s) => write!(f, "{}", s),
+            Marth         (s) => write!(f, "{}", s),
+            Mewtwo        (s) => write!(f, "{}", s),
+            Ness          (s) => write!(f, "{}", s),
+            Peach         (s) => write!(f, "{}", s),
+            Pikachu       (s) => write!(f, "{}", s),
+            IceClimbers   (s) => write!(f, "{}", s),
+            Jigglypuff    (s) => write!(f, "{}", s),
+            Samus         (s) => write!(f, "{}", s),
+            Yoshi         (s) => write!(f, "{}", s),
+            Zelda         (s) => write!(f, "{}", s),
+            Sheik         (s) => write!(f, "{}", s),
+            Falco         (s) => write!(f, "{}", s),
+            YoungLink     (s) => write!(f, "{}", s),
+            DrMario       (s) => write!(f, "{}", s),
+            Roy           (s) => write!(f, "{}", s),
+            Pichu         (s) => write!(f, "{}", s),
+            Ganondorf     (s) => write!(f, "{}", s),
         }
     }
 }

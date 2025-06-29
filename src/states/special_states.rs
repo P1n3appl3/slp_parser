@@ -1,5 +1,5 @@
-use crate::{Action, BroadState, SpecialBroadState, ActionState, SpecialActionState, 
-    SpecialHighLevelAction, SlpError, SlpResult, JumpType, ParseError, ActionBuilder, 
+use crate::{Action, BroadState, SpecialBroadState, ActionState, SpecialActionState,
+    SpecialHighLevelAction, SlpError, SlpResult, JumpType, ParseError, ActionBuilder,
     HighLevelAction, InvalidLocation};
 use std::fmt;
 
@@ -18,38 +18,41 @@ macro_rules! parse_fn {
 }
 
 macro_rules! jump_match {
-    ($shla:ident, $bsnm:ident, $jtype:ident, NoJumpVariants ()) => { 
-        $shla::$bsnm 
+    ($shla:ident, $bsnm:ident, $jtype:ident, NoJumpVariants ()) => {
+        $shla::$bsnm
     };
 
-    ($shla:ident, $bsnm:ident, $jtype:ident, AnyJumpVariant ($a:ident)) => { 
-        $shla::$a 
+    ($shla:ident, $bsnm:ident, $jtype:ident, AnyJumpVariant ($a:ident)) => {
+        $shla::$a
     };
 
-    ($shla:ident, $bsnm:ident, $jtype:ident, BothJumpVariants ($short:ident, $full:ident)) => { 
+    ($shla:ident, $bsnm:ident, $jtype:ident, BothJumpVariants ($short:ident, $full:ident)) => {
         match $jtype {
             JumpType::Short => $shla::$short,
             JumpType::Full => $shla::$full,
         }
     };
 }
- 
+
 macro_rules! special_states {
     (
         $char:ident, $sas:ident, $sbs:ident, $shla:ident
         { $($bsnm:ident, $parse:ident, $jvar:ident ($($jparam:ident),*)  ),*$(,)? },
         { $($nm:ident = $n:expr => $bs:ident, $st:expr),*$(,)? }
     ) => {
+        #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
         #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
         pub enum $sas {
             $($nm = $n),*
         }
 
+        #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
         #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
         pub enum $sbs {
             $($bsnm),*
         }
 
+        #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
         #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
         pub enum $shla {
             $($bsnm,)*
@@ -377,7 +380,7 @@ special_states! {
 }
 
 special_states! {
-    CaptainFalcon, SpecialActionStateCaptainFalcon, 
+    CaptainFalcon, SpecialActionStateCaptainFalcon,
     SpecialBroadStateCaptainFalcon, HighLevelActionCaptainFalcon
     {
         FalconPunch, ParseAll, NoJumpVariants(),
@@ -407,7 +410,7 @@ special_states! {
 }
 
 special_states! {
-    Sheik, SpecialActionStateSheik, 
+    Sheik, SpecialActionStateSheik,
     SpecialBroadStateSheik, HighLevelActionSheik
     {
         ChargeNeedles, ParseAll, NoJumpVariants(),
@@ -445,7 +448,7 @@ special_states! {
 }
 
 special_states! {
-    Samus, SpecialActionStateSamus, 
+    Samus, SpecialActionStateSamus,
     SpecialBroadStateSamus, HighLevelActionSamus
     {
         ChargeShot, ParseAll, NoJumpVariants(),
@@ -479,7 +482,7 @@ special_states! {
 }
 
 special_states! {
-    DonkeyKong, SpecialActionStateDonkeyKong, 
+    DonkeyKong, SpecialActionStateDonkeyKong,
     SpecialBroadStateDonkeyKong, HighLevelActionDonkeyKong
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -521,7 +524,7 @@ special_states! {
 }
 
 special_states! {
-    MrGameAndWatch, SpecialActionStateMrGameAndWatch, 
+    MrGameAndWatch, SpecialActionStateMrGameAndWatch,
     SpecialBroadStateMrGameAndWatch, HighLevelActionMrGameAndWatch
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -569,7 +572,7 @@ special_states! {
 }
 
 special_states! {
-    Kirby, SpecialActionStateKirby, 
+    Kirby, SpecialActionStateKirby,
     SpecialBroadStateKirby, HighLevelActionKirby
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -774,10 +777,10 @@ special_states! {
 }
 
 special_states! {
-    Bowser, SpecialActionStateBowser, 
+    Bowser, SpecialActionStateBowser,
     SpecialBroadStateBowser, HighLevelActionBowser
     { Todo, ParseAll, NoJumpVariants(), },
-    {        
+    {
         FireBreathGroundStartup = 341 => Todo, "Todo",
         FireBreathGroundLoop    = 342 => Todo, "Todo",
         FireBreathGroundEnd     = 343 => Todo, "Todo",
@@ -805,7 +808,7 @@ special_states! {
 }
 
 special_states! {
-    Link, SpecialActionStateLink, 
+    Link, SpecialActionStateLink,
     SpecialBroadStateLink, HighLevelActionLink
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -832,7 +835,7 @@ special_states! {
 }
 
 special_states! {
-    Luigi, SpecialActionStateLuigi, 
+    Luigi, SpecialActionStateLuigi,
     SpecialBroadStateLuigi, HighLevelActionLuigi
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -858,7 +861,7 @@ special_states! {
 }
 
 special_states! {
-    Mario, SpecialActionStateMario, 
+    Mario, SpecialActionStateMario,
     SpecialBroadStateMario, HighLevelActionMario
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -876,7 +879,7 @@ special_states! {
 }
 
 special_states! {
-    Mewtwo, SpecialActionStateMewtwo, 
+    Mewtwo, SpecialActionStateMewtwo,
     SpecialBroadStateMewtwo, HighLevelActionMewtwo
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -904,7 +907,7 @@ special_states! {
 }
 
 special_states! {
-    Ness, SpecialActionStateNess, 
+    Ness, SpecialActionStateNess,
     SpecialBroadStateNess, HighLevelActionNess
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -948,7 +951,7 @@ special_states! {
 }
 
 special_states! {
-    Pikachu, SpecialActionStatePikachu, 
+    Pikachu, SpecialActionStatePikachu,
     SpecialBroadStatePikachu, HighLevelActionPikachu
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -982,7 +985,7 @@ special_states! {
 }
 
 special_states! {
-    IceClimbers, SpecialActionStateIceClimbers, 
+    IceClimbers, SpecialActionStateIceClimbers,
     SpecialBroadStateIceClimbers, HighLevelActionIceClimbers
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -1015,7 +1018,7 @@ special_states! {
 }
 
 special_states! {
-    Jigglypuff, SpecialActionStateJigglypuff, 
+    Jigglypuff, SpecialActionStateJigglypuff,
     SpecialBroadStateJigglypuff, HighLevelActionJigglypuff
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -1055,7 +1058,7 @@ special_states! {
 }
 
 special_states! {
-    Yoshi, SpecialActionStateYoshi, 
+    Yoshi, SpecialActionStateYoshi,
     SpecialBroadStateYoshi, HighLevelActionYoshi
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -1091,7 +1094,7 @@ special_states! {
 }
 
 special_states! {
-    Zelda, SpecialActionStateZelda, 
+    Zelda, SpecialActionStateZelda,
     SpecialBroadStateZelda, HighLevelActionZelda
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -1117,7 +1120,7 @@ special_states! {
 }
 
 special_states! {
-    YoungLink, SpecialActionStateYoungLink, 
+    YoungLink, SpecialActionStateYoungLink,
     SpecialBroadStateYoungLink, HighLevelActionYoungLink
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -1146,7 +1149,7 @@ special_states! {
 }
 
 special_states! {
-    DrMario, SpecialActionStateDrMario, 
+    DrMario, SpecialActionStateDrMario,
     SpecialBroadStateDrMario, HighLevelActionDrMario
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -1164,7 +1167,7 @@ special_states! {
 }
 
 special_states! {
-    Roy, SpecialActionStateRoy, 
+    Roy, SpecialActionStateRoy,
     SpecialBroadStateRoy, HighLevelActionRoy
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -1204,7 +1207,7 @@ special_states! {
 }
 
 special_states! {
-    Pichu, SpecialActionStatePichu, 
+    Pichu, SpecialActionStatePichu,
     SpecialBroadStatePichu, HighLevelActionPichu
     { Todo, ParseAll, NoJumpVariants(), },
     {
@@ -1238,7 +1241,7 @@ special_states! {
 }
 
 special_states! {
-    Ganondorf, SpecialActionStateGanondorf, 
+    Ganondorf, SpecialActionStateGanondorf,
     SpecialBroadStateGanondorf, HighLevelActionGanondorf
     { Todo, ParseAll, NoJumpVariants(), },
     {

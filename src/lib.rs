@@ -15,6 +15,9 @@ pub use shift_jis_decoder::*;
 
 use std::path::Path;
 
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
+
 pub type SlpResult<T> = Result<T, SlpError>;
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -59,6 +62,7 @@ pub struct Action {
     pub frame_end: usize,
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum VulnState {
     Vulnerable = 0,
@@ -77,6 +81,7 @@ impl VulnState {
     }
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug)]
 pub struct Frame {
     pub character: Character,
@@ -96,14 +101,14 @@ pub struct Frame {
 
     // controls
     pub buttons_mask: ButtonsMask,
-    pub analog_trigger_value: f32, // processed
-    pub left_stick_coords: Vector, // processed
+    pub analog_trigger_value: f32,  // processed
+    pub left_stick_coords: Vector,  // processed
     pub right_stick_coords: Vector, // processed
 
     // raw controls
-    pub left_trigger_value_raw: f32, // raw
-    pub right_trigger_value_raw: f32, // raw
-    pub left_stick_coords_raw: VectorI8, // raw
+    pub left_trigger_value_raw: f32,      // raw
+    pub right_trigger_value_raw: f32,     // raw
+    pub left_stick_coords_raw: VectorI8,  // raw
     pub right_stick_coords_raw: VectorI8, // raw
 
     pub hitstun_misc: f32, // char state var 1
@@ -145,7 +150,7 @@ pub fn compute_staled_moves(
     'stale: loop {
         if i == 0 { break }
         i -= 1;
-        
+
         if let ActionState::Standard(StandardActionState::Rebirth) = frames[i].state {
             break;
         }
@@ -187,10 +192,11 @@ pub fn compute_staled_moves(
 
     // reverse order, since we iterated backwards
     stale_moves[..stale_count].reverse();
-    
+
     stale_moves
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct ItemUpdate {
     pub frame_idx: u32,
@@ -207,8 +213,9 @@ pub struct ItemUpdate {
     pub instance_id: u16,
 }
 
-/// Names and codes are null terminated Shift JIS strings. 
+/// Names and codes are null terminated Shift JIS strings.
 /// They are zeroes if played on console or the port is unused.
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct GameInfo {
     pub stage: Stage,
@@ -319,7 +326,7 @@ impl GameInfo {
     }
 }
 
-/// Names and codes are null terminated Shift JIS strings. 
+/// Names and codes are null terminated Shift JIS strings.
 /// They are zeroes if played on console or the port is unused.
 #[derive(Copy, Clone, Debug)]
 pub struct GameStart {
@@ -335,6 +342,7 @@ pub struct GameStart {
     pub version_patch: u8,
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug)]
 pub struct Game {
     pub frame_count: usize,
@@ -349,6 +357,7 @@ pub struct Game {
     pub notes: Notes,
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug)]
 pub struct FountainHeights {
     // (frame_idx, height)
@@ -356,6 +365,7 @@ pub struct FountainHeights {
     pub heights_r: Vec<(u32, f32)>,
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Copy, Clone, Debug)]
 pub enum StadiumTransformation {
     Normal,
@@ -365,12 +375,14 @@ pub enum StadiumTransformation {
     Rock,
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug)]
 pub struct StadiumTransformations {
     // (frame_idx, new transformation)
     pub events: Vec<(u32, StadiumTransformation)>,
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug)]
 pub enum StageInfo {
     Fountain(FountainHeights),
@@ -380,7 +392,7 @@ pub enum StageInfo {
 impl Game {
     pub fn items_on_frame(&self, frame: usize) -> &[ItemUpdate] {
         let start = self.item_idx[frame] as usize;
-        let end = self.item_idx[frame+1] as usize;
+        let end = self.item_idx[frame + 1] as usize;
         &self.items[start..end]
     }
 }
@@ -421,7 +433,7 @@ pub struct Folder {
     //pub slp_count: u32,
     //pub folder_count: u32,
 }
-    
+
 #[derive(Clone, Debug)]
 pub struct SlpDirectoryInfo {
     /// Will contain slpz files as well as slp files. Check the extension.
@@ -459,7 +471,7 @@ fn entry_type(metadata: &std::fs::Metadata, filename: &std::ffi::OsStr) -> SlpDi
 // files and folders not returned in any particular order
 pub fn read_info_in_dir(
     path: impl AsRef<Path>,
-    prev: &mut SlpDirectoryInfo
+    prev: &mut SlpDirectoryInfo,
 ) -> SlpResult<()> {
     use std::hash::{Hash, Hasher};
     
@@ -552,7 +564,7 @@ impl std::hash::Hasher for SimpleHasher {
 // order independent (simple xor hash)
 fn simple_hash(bytes: &[u8]) -> u64 {
     let mut hash = 0;
-    
+
     let mut chunks = bytes.chunks_exact(8);
     while let Some(c) = chunks.next() {
         hash ^= u64::from_ne_bytes(c.try_into().unwrap());
@@ -565,7 +577,6 @@ fn simple_hash(bytes: &[u8]) -> u64 {
 
     hash ^ n
 }
-
 
 pub fn read_info(path: &Path) -> SlpResult<GameInfo> {
     let ex = path.extension();
@@ -614,7 +625,7 @@ pub fn alter_notes(metadata: &mut Vec<u8>, notes: &Notes) {
 
 // TODO do not truncate metadata after notes
 pub fn write_notes_to_game(path: &Path, notes: &Notes) -> SlpResult<()> {
-    use std::io::{Read, Write, Seek};
+    use std::io::{Read, Seek, Write};
 
     let mut file = std::fs::OpenOptions::new().write(true).read(true)
         .open(path).map_err(|_| SlpError::FileDoesNotExist)?;
@@ -636,7 +647,7 @@ pub fn write_notes_to_game(path: &Path, notes: &Notes) -> SlpResult<()> {
         if metadata_offset == 0 {
             return Err(SlpError::InvalidFile(InvalidLocation::Metadata))
         }
-        
+
         let mut metadata = Vec::new();
         file.seek(std::io::SeekFrom::Start(metadata_offset as u64))?;
         file.read_to_end(&mut metadata)?;
@@ -671,7 +682,7 @@ pub fn write_notes_to_game(path: &Path, notes: &Notes) -> SlpResult<()> {
         file.read_to_end(&mut events)?;
 
         alter_notes(&mut metadata, notes);
-        
+
         file.seek(std::io::SeekFrom::Start(metadata_offset as u64))?;
         file.write_all(metadata.as_slice())?;
         file.write_all(events.as_slice())?;
@@ -793,12 +804,14 @@ pub fn score_1p(
                     x * y.abs() * POS_Y_FACTOR_ONSTAGE
                 } else {
                     let stage_rect = stage_width * y * POS_Y_FACTOR_ONSTAGE;
-                    let offstage_tri = (x - stage_width).powi(2) / 2.0 * POS_Y_FACTOR_OFFSTAGE;
+                    let offstage_tri =
+                        (x - stage_width).powi(2) / 2.0 * POS_Y_FACTOR_OFFSTAGE;
                     stage_rect + offstage_tri
                 }
             }
 
-            score.pos_y = y_pos_score(stage_width, end_x, end_y) - y_pos_score(stage_width, start_x, start_y);
+            score.pos_y = y_pos_score(stage_width, end_x, end_y)
+                - y_pos_score(stage_width, start_x, start_y);
         }
     }
 
@@ -812,8 +825,12 @@ pub fn compute_score(
     player_frames: &[Frame],
     opponent_frames: &[Frame],
 ) -> Option<(Score, Score)> {
-    if player_actions.is_empty() { return None; }
-    if opponent_actions.is_empty() { return None; }
+    if player_actions.is_empty() {
+        return None;
+    }
+    if opponent_actions.is_empty() {
+        return None;
+    }
 
     let mut ending_pl_i = 1;
     let mut ending_op_i = 1;
@@ -868,12 +885,8 @@ pub fn compute_score(
         ending_op_i += 1;
     }
 
-    let score_pl = score_1p(
-        stage,
-        &player_actions[0],
-        &player_actions[ending_pl_i],
-        player_frames,
-    )?;
+    let score_pl =
+        score_1p(stage, &player_actions[0], &player_actions[ending_pl_i], player_frames)?;
 
     let score_op = score_1p(
         stage,
@@ -904,24 +917,35 @@ pub fn generate_interactions<'a>(
         let response = &player_actions[pl_i];
 
         loop {
-            if op_i == opponent_actions.len() { break; }
+            if op_i == opponent_actions.len() {
+                break;
+            }
             let initiation = &opponent_actions[op_i];
-            if initiation.frame_start + REACTION_TIME > response.frame_start { break; }
+            if initiation.frame_start + REACTION_TIME > response.frame_start {
+                break;
+            }
             op_i += 1;
-        };
+        }
 
         let found = op_i != 0
             && op_i != opponent_actions.len()
-            && opponent_actions[op_i - 1].frame_start + REACTION_TIME <= response.frame_start;
+            && opponent_actions[op_i - 1].frame_start + REACTION_TIME
+                <= response.frame_start;
 
         if found {
             op_i -= 1;
-            
-            let score = compute_score(stage, &player_actions[pl_i..], &opponent_actions[op_i..], player_frames, opponent_frames);
+
+            let score = compute_score(
+                stage,
+                &player_actions[pl_i..],
+                &opponent_actions[op_i..],
+                player_frames,
+                opponent_frames,
+            );
 
             let initiation = &opponent_actions[op_i];
 
-            interactions.push(InteractionRef { 
+            interactions.push(InteractionRef {
                 player_response: response,
                 opponent_initiation: initiation,
                 score,
@@ -933,25 +957,28 @@ pub fn generate_interactions<'a>(
 
     //let mut initiation;
     //let mut response;
-    //(initiation, opponent_actions) = unwrap_or!(opponent_actions.split_first(), return interactions);
-    //(response, player_actions) = unwrap_or!(player_actions.split_first(), return interactions);
+    //(initiation, opponent_actions) = unwrap_or!(opponent_actions.split_first(),
+    //(initiation, return interactions);
+    //(response, player_actions) = unwrap_or!(player_actions.split_first(), return
+    //(response, interactions);
 
     //'outer: loop {
     //    while response.frame_start < initiation.frame_start + REACTION_TIME {
-    //        (response, player_actions) = unwrap_or!(player_actions.split_first(), break 'outer);
-    //    }
+    //        (response, player_actions) = unwrap_or!(player_actions.split_first(),
+    // break 'outer);    }
 
-    //    let score = compute_score(stage, player_actions, opponent_actions, player_frames, opponent_frames);
+    //    let score = compute_score(stage, player_actions, opponent_actions,
+    // player_frames, opponent_frames);
 
-    //    interactions.push(InteractionRef { 
+    //    interactions.push(InteractionRef {
     //        player_response: response,
     //        opponent_initiation: initiation,
     //        score,
     //    });
 
     //    while initiation.frame_start <= response.frame_start {
-    //        (initiation, opponent_actions) = unwrap_or!(opponent_actions.split_first(), break 'outer);
-    //    }
+    //        (initiation, opponent_actions) =
+    // unwrap_or!(opponent_actions.split_first(), break 'outer);    }
     //}
 
     interactions
@@ -960,7 +987,11 @@ pub fn generate_interactions<'a>(
 use std::fmt;
 impl fmt::Display for Action {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{:10}: {:15} {} -> {}", self.start_state, self.action_taken, self.frame_start, self.frame_end)
+        write!(
+            f,
+            "{:10}: {:15} {} -> {}",
+            self.start_state, self.action_taken, self.frame_start, self.frame_end
+        )
     }
 }
 
@@ -991,6 +1022,7 @@ impl fmt::Display for SlpError {
     }
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Vector {
     pub x: f32,
@@ -1044,29 +1076,42 @@ impl std::ops::Sub<Vector> for Vector {
 }
 
 impl std::ops::MulAssign<f32> for Vector {
-    fn mul_assign(&mut self, n: f32) { *self = *self * n; }
+    fn mul_assign(&mut self, n: f32) {
+        *self = *self * n;
+    }
 }
 
 impl std::ops::DivAssign<f32> for Vector {
-    fn div_assign(&mut self, n: f32) { *self = *self / n; }
+    fn div_assign(&mut self, n: f32) {
+        *self = *self / n;
+    }
 }
 
 impl std::ops::AddAssign<f32> for Vector {
-    fn add_assign(&mut self, n: f32) { *self = *self + n; }
+    fn add_assign(&mut self, n: f32) {
+        *self = *self + n;
+    }
 }
 
 impl std::ops::AddAssign<Vector> for Vector {
-    fn add_assign(&mut self, n: Vector) { *self = *self + n; }
+    fn add_assign(&mut self, n: Vector) {
+        *self = *self + n;
+    }
 }
 
 impl std::ops::SubAssign<f32> for Vector {
-    fn sub_assign(&mut self, n: f32) { *self = *self - n; }
+    fn sub_assign(&mut self, n: f32) {
+        *self = *self - n;
+    }
 }
 
 impl std::ops::SubAssign<Vector> for Vector {
-    fn sub_assign(&mut self, n: Vector) { *self = *self - n; }
+    fn sub_assign(&mut self, n: Vector) {
+        *self = *self - n;
+    }
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct VectorI8 {
     pub x: i8,
@@ -1079,13 +1124,14 @@ impl VectorI8 {
 
     pub const NULL: VectorI8 = VectorI8 { x: 0, y: 0 };
 
-    /// Performs clamping from the raw range (approx. -110..110) to melee's range (-80..80)
+    /// Performs clamping from the raw range (approx. -110..110) to melee's
+    /// range (-80..80)
     ///
     /// Modified from HSD_PadClamp in decomp.
     pub fn clamped(self) -> VectorI8 {
         let mut x = self.x as f32;
         let mut y = self.y as f32;
-        let r = (x*x + y*y).sqrt();
+        let r = (x * x + y * y).sqrt();
         let max = Self::MAX as f32;
 
         if r > max {
@@ -1093,10 +1139,7 @@ impl VectorI8 {
             y = y * max / r;
         }
 
-        VectorI8 {
-            x: x as i8,
-            y: y as i8,
-        }
+        VectorI8 { x: x as i8, y: y as i8 }
     }
 
     // Clamps then converts to the -1.0..1.0 range.
@@ -1109,16 +1152,20 @@ impl VectorI8 {
     }
 }
 
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Direction {
     Left,
-    Right
+    Right,
 }
 
 // zero if invalid time
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Copy, Clone, Debug, PartialOrd, Ord, Eq, PartialEq)]
 pub struct Time(pub u64);
-impl Time { pub const NULL: Time = Time(0); }
+impl Time {
+    pub const NULL: Time = Time(0);
+}
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 pub struct TimeFields {
@@ -1157,5 +1204,6 @@ impl From<TimeFields> for Time {
     }
 }
 
-fn read_u32(b: &[u8]) -> u32 { u32::from_be_bytes(b[0..4].try_into().unwrap()) }
-
+fn read_u32(b: &[u8]) -> u32 {
+    u32::from_be_bytes(b[0..4].try_into().unwrap())
+}

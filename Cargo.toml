@@ -4,8 +4,12 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-decancer = "3.2"
+decancer = "3.3"
 slpz = "1.2"
+serde = { version = "1", features = ["derive"], optional = true }
+
+[features]
+serde = ["dep:serde"]
 
 [profile.release]
-debug=true
+debug = true
