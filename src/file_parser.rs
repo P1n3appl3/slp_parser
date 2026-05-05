@@ -714,6 +714,10 @@ pub fn parse_file_info(reader: &mut (impl std::io::Read + std::io::Seek)) -> Slp
     } else {
         Metadata::NULL
     };
+
+    if metadata_offset != 0 {
+        reader.seek(std::io::SeekFrom::Start((metadata_offset - event_sizes[GAME_END as usize] as usize) as u64))?;
+    }
     
     Ok(merge_metadata(game_start, metadata))
 }

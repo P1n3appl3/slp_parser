@@ -335,6 +335,24 @@ pub struct GameStart {
     pub version_patch: u8,
 }
 
+#[derive(Copy, Clone, Debug)]
+pub enum EndMethod {
+    TimeOut = 1,
+    Win = 2,
+    NoContest = 7,
+
+    // deprecated since 2.0.0
+    Unresolved = 0,
+    Resolved = 3,
+}
+
+#[derive(Debug, Copy, Clone)]
+pub struct GameEnd {
+    pub method: EndMethod,
+    pub quitter: Option<u8>,
+    pub placements: [i8; 4],
+}
+
 #[derive(Clone, Debug)]
 pub struct Game {
     pub frame_count: usize,
